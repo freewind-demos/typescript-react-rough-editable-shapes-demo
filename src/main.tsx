@@ -5,8 +5,8 @@ import 'sakura.css/css/sakura.css' // classless 主题，提供基础排版
 import './style.css' // demo 自己的布局样式
 import App from './App.tsx' // 页面主组件
 
-createRoot(document.getElementById('root')!).render( // 找到挂载点并渲染
-  <StrictMode> // 开启严格模式
-    <App /> // 渲染主组件
-  </StrictMode> // 严格模式结束
-) // 渲染结束
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <App />
+  </StrictMode>
+)

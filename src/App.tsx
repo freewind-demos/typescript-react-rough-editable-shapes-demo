@@ -92,11 +92,12 @@ export default function App() { // 页面主组件
   const selected = shapes.find((s) => s.id === selectedId) ?? null // 选中的节点数据
 
   function toCanvas(e: ReactPointerEvent<Element>) { // 屏幕坐标转成 SVG 坐标
-    const rect = svgRef.current!.getBoundingClientRect() // 取得 SVG 在页面上的实际位置
-    return { // 按比例换算
-      x: ((e.clientX - rect.left) / rect.width) * VIEW_W, // 横坐标
-      y: ((e.clientY - rect.top) / rect.height) * VIEW_H, // 纵坐标
-    } // 换算结束
+    const svg = svgRef.current! // 取得 SVG 元素
+    const point = svg.createSVGPoint() // 用浏览器提供的坐标换算点
+    point.x = e.clientX // 填入屏幕横坐标
+    point.y = e.clientY // 填入屏幕纵坐标
+    const local = point.matrixTransform(svg.getScreenCTM()!.inverse()) // 反算 viewBox 逻辑坐标，自动处理缩放与留白
+    return { x: local.x, y: local.y } // 返回画布内坐标
   } // toCanvas 结束
 
   function patch(id: string, data: Partial<Shape>) { // 更新某个节点的数据
