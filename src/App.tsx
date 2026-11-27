@@ -80,6 +80,7 @@ function boundsOf(shape: Shape) { // 计算节点的选择框范围
 export default function App() { // 页面主组件
   const [shapes, setShapes] = useState<Shape[]>(initialShapes) // 全部节点数据
   const [selectedId, setSelectedId] = useState<string | null>(null) // 当前选中的节点
+  const [hoveredId, setHoveredId] = useState<string | null>(null) // 当前悬浮的节点
   const [tool, setTool] = useState<Tool>('select') // 当前工具
   const svgRef = useRef<SVGSVGElement>(null) // SVG 元素引用，用于坐标换算
   const dragRef = useRef<Drag | null>(null) // 当前拖拽状态
@@ -217,16 +218,38 @@ export default function App() { // 页面主组件
           onPointerUp={onSvgUp}
         >
           <rect x={0} y={0} width={VIEW_W} height={VIEW_H} fill="#fffdf8" />
-          {rendered.map(({ shape, paths }) => (
-            <g key={shape.id} onPointerDown={(e) => onShapeDown(e, shape)}>
-              {paths.map((p, i) => (
-                <path key={i} d={p.d} fill={p.fill} stroke={p.stroke} strokeWidth={p.strokeWidth} />
-              ))}
-              {shape.kind === 'note' && (
-                <text x={shape.x + 16} y={shape.y + 36} fontSize="22" fill={shape.stroke}>{shape.text}</text>
-              )}
-            </g>
-          ))}
+          {rendered.map(({ shape, paths }) => {
+            const hb = boundsOf(shape) // 命中框范围
+            const isHover = hoveredId === shape.id // 是否悬浮
+            return ( // 返回节点分组
+              <g
+                key={shape.id}
+                onPointerDown={(e) => onShapeDown(e, shape)}
+                onPointerEnter={() => setHoveredId(shape.id)}
+                onPointerLeave={() => setHoveredId(null)}
+                style={{ cursor: isHover ? 'pointer' : 'default' }}
+              >
+                {paths.map((p, i) => (
+                  <path key={i} d={p.d} fill={p.fill} stroke={p.stroke} strokeWidth={p.strokeWidth} />
+                ))}
+                {shape.kind === 'note' && (
+                  <text x={shape.x + 16} y={shape.y + 36} fontSize="22" fill={shape.stroke}>{shape.text}</text>
+                )}
+                {/* 透明命中矩形：覆盖整个包围盒，空白处也能点选，悬浮时显示橙色虚线 */}
+                <rect
+                  x={hb.x}
+                  y={hb.y}
+                  width={hb.w}
+                  height={hb.h}
+                  fill="transparent"
+                  pointerEvents="all"
+                  stroke={isHover ? '#f59e0b' : 'none'}
+                  strokeWidth={2}
+                  strokeDasharray="5 4"
+                />
+              </g>
+            )
+          })}
           {/* 选中框：虚线框加控制点，线段类显示两端点，矩形类显示四角 */}
           {selected && b && (
             <g>
